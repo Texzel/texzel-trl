@@ -46,7 +46,38 @@ Hello, வணக்கம் 123
 
 ## How it works
 
-Tamil, Malayalam, Telugu and Kannada are Brahmic scripts, a family that grew from the same ancient alphabet. Each has its own Unicode block (Tamil U+0B80, Telugu U+0C00, Kannada U+0C80, Malayalam U+0D00), and the blocks list the letters in the same order. So "ka" sits at offset 0x15 in every block, the vowel sign "i" at 0x3F, and so on. texzel-trl reads the offset of each Malayalam, Telugu or Kannada character and looks it up in a table of Tamil letters. A few rules cover the places where Tamil has fewer letters than the other three:
+Tamil, Malayalam, Telugu and Kannada are Brahmic scripts, a family that grew from the same ancient alphabet. Each has its own Unicode block (Tamil U+0B80, Telugu U+0C00, Kannada U+0C80, Malayalam U+0D00), and the blocks list the letters in the same order. So "ka" sits at offset 0x15 in every block, the vowel sign "i" at 0x3F, and so on. texzel-trl reads the offset of each Malayalam, Telugu or Kannada character and looks it up in a table of Tamil letters.
+
+The same letter sits at the same place in each block:
+
+```mermaid
+flowchart LR
+    M["Malayalam ക<br/>U+0D15"] -->|offset 0x15| K["ka"]
+    T["Telugu క<br/>U+0C15"] -->|offset 0x15| K
+    N["Kannada ಕ<br/>U+0C95"] -->|offset 0x15| K
+    K --> TA["Tamil க<br/>U+0B95"]
+```
+
+What `to_tamil` does with a piece of text:
+
+```mermaid
+flowchart TD
+    IN[Input text] --> Q{"Any Malayalam, Telugu<br/>or Kannada letter?"}
+    Q -->|no| SAME[Return the same string, unchanged]
+    Q -->|yes| SEQ["Join multi-character Malayalam spellings first:<br/>old chillu forms, two-part vowel signs, ന്റ"]
+    SEQ --> J[Drop a joiner after a virama]
+    J --> LOOP[For each character]
+    LOOP --> S{In one of the three blocks?}
+    S -->|no| KEEP[Keep it: English, Tamil, Sinhala, digits, punctuation]
+    S -->|yes| OFF[Offset = code point minus the block start]
+    OFF --> X{"In the script's own table?<br/>chillus, length marks"}
+    X -->|yes| OUT1[Its Tamil letter]
+    X -->|no| C{"In the shared table?<br/>vowels, consonants, signs, digits"}
+    C -->|yes| OUT2[Its Tamil letter]
+    C -->|no| LEFT["Keep it as it was<br/>(leftover lists it)"]
+```
+
+A few rules cover the places where Tamil has fewer letters than the other three:
 
 * **Stops.** Tamil has no separate letters for voiced stops (g, d, b) or aspirated stops (kh, gh, said with a puff of air), so Malayalam ga, gha and kha all become Tamil க (ka), as in normal Tamil spelling. The same holds for the rows of ட, த and ப. In the row of ச, ca and cha become ச, while ja and jha become the grantha letter ஜ (next point).
 * **Grantha letters.** Tamil keeps a few extra letters for Sanskrit and loan words (ஜ ஷ ஸ ஹ ஶ). Those sounds map to them, so ജോലി becomes ஜோலி.
@@ -82,12 +113,42 @@ Texzel is a self-hosted voice recorder system: you wear a small recorder, and yo
 
 texzel-trl runs inside the speech step, in texzel-sr:
 
+```mermaid
+flowchart LR
+    subgraph Wear["On the body"]
+        FW["Recorder firmware<br/>texzel-fw"]
+    end
+    subgraph Phone["Phone and desktop"]
+        APP["Relay app<br/>texzel-app"]
+        TRAY["Desktop tray<br/>texzel-tray"]
+    end
+    subgraph Server["Your server"]
+        SRV["Texzel server<br/>recordings, search, Ask, voices, web UI, API"]
+        EXT["Extensions<br/>built with texzel-ext"]
+        RT["Extension sandbox<br/>texzel-rt"]
+        VE["Voice prints<br/>texzel-ve"]
+    end
+    subgraph GPU["GPU box (can be the same machine)"]
+        SR["Speech router<br/>texzel-sr"]
+        TRL["Tamil correction<br/>texzel-trl"]
+        MS["Model stack<br/>texzel-ms: llama-swap and the models"]
+    end
+    PROTO[["Device protocol<br/>texzel-proto"]]
+    FW -->|Bluetooth, sealed audio| APP
+    APP -->|HTTPS| SRV
+    TRAY -->|HTTPS| SRV
+    SRV --> RT --> EXT
+    SRV --> VE
+    SRV -->|HTTP| SR
+    SR --> TRL
+    SR -->|HTTP| MS
+    PROTO -.-> FW
+    PROTO -.-> APP
+    PROTO -.-> SRV
+    style TRL fill:#E5482B,color:#fff,stroke:#E5482B
 ```
-recorder ──▶ phone app ──▶ Texzel server ──▶ texzel-sr ──▶ speech-to-text models
-                                                │
-                                                └─ texzel-trl: Tamil in Malayalam, Telugu
-                                                   or Kannada letters becomes Tamil script
-```
+
+The highlighted box is this repository. Dotted lines mean "shares the format": the firmware, the app and the server all speak the device protocol.
 
 | Repository | What it is |
 |---|---|
