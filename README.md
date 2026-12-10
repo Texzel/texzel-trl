@@ -1,82 +1,118 @@
 # texzel-trl: Tamil transliteration
 
-Speech-to-text models sometimes hear Tamil correctly but write it in the wrong alphabet. Malayalam, Telugu and Kannada sound close to Tamil, so a model can spell Tamil words with Malayalam letters (or Telugu, or Kannada) instead of Tamil ones.
+A small Python library that rewrites Malayalam, Telugu and Kannada letters as Tamil letters, for Tamil text that a speech-to-text model wrote in the wrong script (alphabet).
 
-texzel-trl fixes that. It takes the text and rewrites those letters as Tamil letters. The words stay the same; only the alphabet changes.
+A multilingual speech-to-text model can hear Tamil correctly but write it in the script of a related language. Malayalam, Telugu and Kannada sound close to Tamil, so omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". The first line of the example below is such an output (the `MIX_C000` case in `tests/test_texzel_trl.py`). The words are right; only the script is wrong. texzel-trl turns that text back into Tamil script, letter by letter, with no model, no network and no dependencies. It is for developers who clean up Tamil speech-to-text output and want a fix whose every mapping they can read in one table.
 
-```python
-from texzel_trl import to_tamil
+## Highlights
 
-to_tamil("തമിഴ്മണം")   # Malayalam letters in
-# 'தமிழ்மணம்'          # Tamil letters out, same word
-```
+* One function does the work: `to_tamil(text)`. Standard library only, no dependencies. CI runs on Python 3.10 to 3.14.
+* The letters a Tamil reader needs are all mapped: the independent vowels (vowel letters that stand alone, as at the start of a word), the consonants from ka to ha, the vowel signs (vowels written as marks on a consonant), the virama (the sign that removes a consonant's vowel) and the digits. The tests check each one in each of the three scripts.
+* Text with no Malayalam, Telugu or Kannada letter comes back unchanged (the same object). English, Tamil, Sinhala, Arabic, ASCII digits and punctuation are never touched.
+* `leftover(text)` returns the letters that have no Tamil equivalent, so you can choose what to do with them. A test pins how many code points stay unmapped per script: 39 in Malayalam, 47 in Telugu, 46 in Kannada, of 128 each.
+* The same input always gives the same output. The whole mapping is one table in one file of about 70 lines (`src/texzel_trl/__init__.py`).
 
-It is a small, plain Python function. It needs no model, no internet and no other packages.
+## Quick start
 
-## Where it fits in Texzel
-
-Texzel is a self-hosted voice recorder system. You wear a small recorder, it records your day, and your own server turns the audio into searchable text, summaries and notes. Nothing goes to someone else's cloud unless you choose it. Texzel works in English, Tamil, Sinhala and mixed speech.
-
-texzel-trl is one small piece of that system. It runs inside the speech step:
-
-```
-recorder ──▶ phone app ──▶ Texzel server ──▶ speech router ──▶ speech-to-text models
-                                                  │
-                                                  └─ texzel-trl: Tamil in the wrong alphabet
-                                                     is rewritten in Tamil letters
-```
-
-1. The recorder sends audio through the phone app to your Texzel server.
-2. The server sends the audio to the speech router (texzel-sr), which picks a speech-to-text model for each part of the recording by language.
-3. When a part is Tamil but comes back in Malayalam, Telugu or Kannada letters, the router calls texzel-trl to fix the alphabet before the text goes back to the server.
-
-Each piece of Texzel is published as its own repository, so you can use one without the rest. texzel-trl has no tie to Texzel at all: any program that gets Tamil text from a model can use it.
-
-| Repository | What it is |
-|---|---|
-| texzel-trl (this one) | Tamil alphabet fix |
-| [texzel-sr](https://github.com/Texzel/texzel-sr) | Speech router: one speech-to-text API in front of many models, chosen by language |
-| more | The extension kit, the device protocol and the server stack follow, one at a time |
-
-## Install
+Install from the GitHub release tag (the package is not on PyPI yet):
 
 ```
 pip install "texzel-trl @ git+https://github.com/Texzel/texzel-trl.git@v0.1.0"
 ```
 
-Python 3.10 or later.
-
-## Use
-
 ```python
-from texzel_trl import to_tamil, leftover
+from texzel_trl import leftover, to_tamil
 
-text = to_tamil(model_output)
+text = to_tamil("അഷ്വെൻസ് തമിഴ്മണം കമഴും പലകാരം.")   # Tamil speech, written in Malayalam letters
+print(text)
+print(repr(leftover(text)))                        # '' means every letter was mapped
 
-if leftover(text):
-    # A few letters have no Tamil match. They are still in the other alphabet.
-    # Read the audio again, or keep the text as it is.
-    ...
+print(to_tamil("నేను ఇంటికి వెళ్తున్నాను"))              # Telugu letters
+print(to_tamil("Hello, வணக்கம் ൧൨൩"))                # English and Tamil stay, Malayalam digits become 123
+
+odd = to_tamil("കൎ")                                 # an archaic Malayalam sign with no Tamil letter
+print(repr(odd), repr(leftover(odd)))
 ```
 
-| Function | What it does |
+Output (Python 3.14, texzel-trl 0.1.0):
+
+```
+அஷ்வென்ஸ் தமிழ்மணம் கமழும் பலகாரம்.
+''
+நேநு இம்டிகி வெள்துந்நாநு
+Hello, வணக்கம் 123
+'கൎ' 'ൎ'
+```
+
+## How it works
+
+Tamil, Malayalam, Telugu and Kannada are Brahmic scripts, a family that grew from the same ancient alphabet. Each has its own Unicode block (Tamil U+0B80, Telugu U+0C00, Kannada U+0C80, Malayalam U+0D00), and the blocks list the letters in the same order. So "ka" sits at offset 0x15 in every block, the vowel sign "i" at 0x3F, and so on. texzel-trl reads the offset of each Malayalam, Telugu or Kannada character and looks it up in a table of Tamil letters. A few rules cover the places where Tamil has fewer letters than the other three:
+
+* **Stops.** Tamil has no separate letters for voiced stops (g, d, b) or aspirated stops (kh, gh, said with a puff of air), so Malayalam ga, gha and kha all become Tamil க (ka), as in normal Tamil spelling. The same holds for the rows of ட, த and ப. In the row of ச, ca and cha become ச, while ja and jha become the grantha letter ஜ (next point).
+* **Grantha letters.** Tamil keeps a few extra letters for Sanskrit and loan words (ஜ ஷ ஸ ஹ ஶ). Those sounds map to them, so ജോലി becomes ஜோலி.
+* **Chillu letters.** Malayalam's chillu letters are consonants with no vowel, written as one character at the end of a syllable. Each becomes the Tamil consonant with a pulli, the dot that is Tamil's virama (ൻ becomes ன்). The older spelling of a chillu (consonant, virama, then a zero width joiner) is read the same way.
+* **Malayalam ന്റ.** Written as n followed by റ (one of Malayalam's two r letters) and read "nta", it becomes ன்ற, the Tamil spelling of that sound.
+* **Other signs.** The anusvara (a sign for a nasal sound) becomes ம். The visarga (a sign for a breathy h sound) becomes ஃ. Vocalic r, the vowel sound in "Krishna", becomes ரு (കൃ becomes கிரு). Malayalam vowel signs written as two code points are joined first. Digits become 0 to 9.
+
+A character with no Tamil equivalent is left as it is, and `leftover` lists it.
+
+## API
+
+| Name | Signature | Returns |
+|---|---|---|
+| `to_tamil` | `to_tamil(text: str) -> str` | `text` with every Malayalam, Telugu and Kannada letter written as Tamil. Every other character is unchanged. |
+| `leftover` | `leftover(text: str) -> str` | The characters of `text` that are still in Malayalam, Telugu or Kannada, in order. `""` means nothing is left. Call it on the output of `to_tamil`. |
+| `BASES` | `dict[str, int]` | The first code point of each source block: `{"MALAYALAM": 0x0D00, "TELUGU": 0x0C00, "KANNADA": 0x0C80}`. |
+| `__version__` | `str` | The package version, `"0.1.0"`. |
+
+There is nothing to configure.
+
+## Failure behaviour and limits
+
+* `to_tamil` and `leftover` take a `str`. Anything else (`None`, `bytes`, a number) raises `TypeError`.
+* The output is a letter for letter rewrite, not Tamil spelling. Telugu "నేను" becomes "நேநு", where Tamil spelling would write the second n as ன (நேனு). The anusvara always becomes ம், so Telugu "ఇంటికి" becomes "இம்டிகி", where Tamil would write ண் before ட. Tamil has two n letters, ந (tongue on the teeth) and ன (tongue further back), where Malayalam writes one, ന. It becomes ந everywhere except in a chillu and in ന്റ.
+* The rewrite cannot be undone. Voiced, aspirated and plain stops all become one Tamil letter, so the original text cannot be rebuilt from the output.
+* It does not check that the text is really Tamil speech. Real Malayalam, Telugu or Kannada text is turned into Tamil letters too. Decide before you call it, for example from the user's language settings (texzel-sr calls it only when the user's languages include Tamil).
+* Unmapped characters stay as they are: unassigned code points (10 in Malayalam, 27 in Telugu, 35 in Kannada), archaic letters, signs used only for Sanskrit or old texts, and fraction signs. Check `leftover` and fall back to something else (read the audio again, or keep the text) when it is not empty.
+* Only Malayalam, Telugu and Kannada are read. Devanagari (the script of Hindi), Sinhala and romanized (Latin letter) Tamil are left alone.
+
+## Where it fits in Texzel
+
+Texzel is a self-hosted voice recorder system: you wear a small recorder, and your own server turns the day's audio into searchable text, summaries and notes. It works in English, Tamil, Sinhala and mixed speech.
+
+texzel-trl runs inside the speech step, in texzel-sr:
+
+```
+recorder ──▶ phone app ──▶ Texzel server ──▶ texzel-sr ──▶ speech-to-text models
+                                                │
+                                                └─ texzel-trl: Tamil in Malayalam, Telugu
+                                                   or Kannada letters becomes Tamil script
+```
+
+| Repository | What it is |
 |---|---|
-| `to_tamil(text)` | Rewrites Malayalam, Telugu and Kannada letters as Tamil letters. Everything else (English, numbers, Tamil, Sinhala) is left alone. |
-| `leftover(text)` | Returns any Malayalam, Telugu or Kannada letters still in the text. An empty result means the fix was complete. |
+| texzel-trl (this one) | Tamil transliteration |
+| [texzel-sr](https://github.com/Texzel/texzel-sr) | Speech router: one speech-to-text API in front of several models |
+| texzel-ms | GPU model stack (coming soon) |
+| texzel-ext | Extension kit (coming soon) |
+| texzel-proto | Device protocol (coming soon) |
+| texzel-ve | Voice prints (coming soon) |
+| texzel-rt | Extension sandbox (coming soon) |
 
-## Good to know
+texzel-trl does not depend on any other part of Texzel. Any program that gets Tamil text from a model can use it alone.
 
-* Tamil has fewer letters than the other three alphabets. Where Tamil has no exact letter (for example "ga" or "dha"), the closest Tamil letter is used, the same way Tamil spelling normally does it.
-* Digits in those alphabets become normal digits (0 to 9).
-* The same input always gives the same output.
-
-## Develop
+## Development
 
 ```
 uv run pytest -q
 bash tools/ci.sh
 ```
 
-## Licence
+Both need [uv](https://docs.astral.sh/uv/). `tools/ci.sh` runs the tests, the scrub check (no secrets or private paths in tracked files), the vendor check (copies of other repositories must match their source; this one has none), and a build of the wheel installed in a clean virtual environment. The build needs network access.
 
-Apache 2.0. See `LICENSE`, `NOTICE` and `CREDITS.md`. Part of the Texzel project.
+## Versioning, licence, credits, contributing
+
+* Versioning follows semver. A `0.x` version may still break between minor versions. Mapping a letter that used to be left over is a minor change. Changing an existing mapping changes the output for the same input, so after 1.0.0 it is a major change. See `CHANGELOG.md`.
+* Licence: Apache 2.0. See `LICENSE` and `NOTICE`. The name Texzel and the logo are not open licensed.
+* Credits: the table is original work of this project. See `CREDITS.md`.
+* Contributing: open an issue first for a mapping change, with an example of the text and what Tamil should show. Every change needs a test.
