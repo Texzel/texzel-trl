@@ -2,7 +2,11 @@
 
 A small Python library that rewrites Malayalam, Telugu and Kannada letters as Tamil letters, for Tamil text that a speech-to-text model wrote in the wrong script (alphabet).
 
-A multilingual speech-to-text model can hear Tamil correctly but write it in the script of a related language. Malayalam, Telugu and Kannada sound close to Tamil, so omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". The first line of the example below is such an output (the `MIX_C000` case in `tests/test_texzel_trl.py`). The words are right; only the script is wrong. texzel-trl turns that text back into Tamil script, letter by letter, with no model, no network and no dependencies. It is for developers who clean up Tamil speech-to-text output and want a fix whose every mapping they can read in one table.
+**The problem.** A multilingual speech-to-text model can hear Tamil correctly but write it in the script (alphabet) of a related language. Malayalam, Telugu and Kannada sound close to Tamil, so omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". The words are right; only the script is wrong. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
+
+**What texzel-trl does.** It turns that text back into Tamil script, letter by letter, with no model, no network and no dependencies.
+
+**Who it is for.** Developers who clean up Tamil speech-to-text output and want a fix whose every mapping they can read in one table.
 
 ## Highlights
 
@@ -46,7 +50,16 @@ Hello, வணக்கம் 123
 
 ## How it works
 
-Tamil, Malayalam, Telugu and Kannada are Brahmic scripts, a family that grew from the same ancient alphabet. Each has its own Unicode block (Tamil U+0B80, Telugu U+0C00, Kannada U+0C80, Malayalam U+0D00), and the blocks list the letters in the same order. So "ka" sits at offset 0x15 in every block, the vowel sign "i" at 0x3F, and so on. texzel-trl reads the offset of each Malayalam, Telugu or Kannada character and looks it up in a table of Tamil letters.
+Tamil, Malayalam, Telugu and Kannada are Brahmic scripts, a family that grew from the same ancient alphabet. Each has its own Unicode block, and the blocks list the letters in the same order:
+
+| Script | Block starts at | "ka" |
+|---|---|---|
+| Tamil | U+0B80 | U+0B95 |
+| Telugu | U+0C00 | U+0C15 |
+| Kannada | U+0C80 | U+0C95 |
+| Malayalam | U+0D00 | U+0D15 |
+
+So "ka" sits at offset 0x15 in every block, the vowel sign "i" at 0x3F, and so on. texzel-trl reads the offset of each Malayalam, Telugu or Kannada character and looks it up in a table of Tamil letters.
 
 The same letter sits at the same place in each block:
 
@@ -101,7 +114,10 @@ There is nothing to configure.
 ## Failure behaviour and limits
 
 * `to_tamil` and `leftover` take a `str`. Anything else (`None`, `bytes`, a number) raises `TypeError`.
-* The output is a letter for letter rewrite, not Tamil spelling. Telugu "నేను" becomes "நேநு", where Tamil spelling would write the second n as ன (நேனு). The anusvara always becomes ம், so Telugu "ఇంటికి" becomes "இம்டிகி", where Tamil would write ண் before ட. Tamil has two n letters, ந (tongue on the teeth) and ன (tongue further back), where Malayalam writes one, ന. It becomes ந everywhere except in a chillu and in ന്റ.
+* The output is a letter for letter rewrite, not Tamil spelling. For example:
+  * Telugu "నేను" becomes "நேநு", where Tamil spelling would write the second n as ன (நேனு).
+  * The anusvara always becomes ம், so Telugu "ఇంటికి" becomes "இம்டிகி", where Tamil would write ண் before ட.
+  * Tamil has two n letters, ந (tongue on the teeth) and ன (tongue further back), where Malayalam writes one, ന. It becomes ந everywhere except in a chillu and in ന്റ.
 * The rewrite cannot be undone. Voiced, aspirated and plain stops all become one Tamil letter, so the original text cannot be rebuilt from the output.
 * It does not check that the text is really Tamil speech. Real Malayalam, Telugu or Kannada text is turned into Tamil letters too. Decide before you call it, for example from the user's language settings (texzel-sr calls it only when the user's languages include Tamil).
 * Unmapped characters stay as they are: unassigned code points (10 in Malayalam, 27 in Telugu, 35 in Kannada), archaic letters, signs used only for Sanskrit or old texts, and fraction signs. Check `leftover` and fall back to something else (read the audio again, or keep the text) when it is not empty.
