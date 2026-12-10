@@ -2,9 +2,9 @@
 
 A small Python library that rewrites Malayalam, Telugu and Kannada letters as Tamil letters, for Tamil text that a speech-to-text model wrote in the wrong script (alphabet).
 
-omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". Malayalam, Telugu and Kannada sound close to Tamil, so the model hears the Tamil words correctly and then spells them in the script of a related language, so only the letters need fixing. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
+omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". Malayalam, Telugu and Kannada sound close to Tamil, so the model hears the Tamil words correctly and then spells them in the script of a related language. Only the letters need fixing. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
 
-texzel-trl turns that text back into Tamil script letter by letter, using the standard library only. Every mapping can be read in one table.
+texzel-trl turns that text back into Tamil script letter by letter with fixed rules. It runs offline, needs no model, and uses only the standard library. Every mapping can be read in one table.
 
 ## Highlights
 
