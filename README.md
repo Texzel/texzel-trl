@@ -35,7 +35,7 @@ Each piece of Texzel is published as its own repository, so you can use one with
 | Repository | What it is |
 |---|---|
 | texzel-trl (this one) | Tamil alphabet fix |
-| texzel-sr | Speech router: one speech-to-text API in front of many models, chosen by language (coming soon) |
+| [texzel-sr](https://github.com/Texzel/texzel-sr) | Speech router: one speech-to-text API in front of many models, chosen by language |
 | more | The extension kit, the device protocol and the server stack follow, one at a time |
 
 ## Install
