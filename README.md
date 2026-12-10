@@ -2,11 +2,11 @@
 
 A small Python library that rewrites Malayalam, Telugu and Kannada letters as Tamil letters, for Tamil text that a speech-to-text model wrote in the wrong script (alphabet).
 
-**The problem.** A multilingual speech-to-text model can hear Tamil correctly but write it in the script (alphabet) of a related language. Malayalam, Telugu and Kannada sound close to Tamil, so omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". The words are right; only the script is wrong. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
+**The problem:** A multilingual speech-to-text model can hear Tamil correctly but write it in the script (alphabet) of a related language. Malayalam, Telugu and Kannada sound close to Tamil, so omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". The words are right; only the script is wrong. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
 
-**What texzel-trl does.** It turns that text back into Tamil script, letter by letter, with no model, no network and no dependencies.
+**What texzel-trl does:** It turns that text back into Tamil script, letter by letter, with no model, no network and no dependencies.
 
-**Who it is for.** Developers who clean up Tamil speech-to-text output and want a fix whose every mapping they can read in one table.
+**Who it is for:** Developers who clean up Tamil speech-to-text output and want a fix whose every mapping they can read in one table.
 
 ## Highlights
 
@@ -92,11 +92,11 @@ flowchart TD
 
 A few rules cover the places where Tamil has fewer letters than the other three:
 
-* **Stops.** Tamil has no separate letters for voiced stops (g, d, b) or aspirated stops (kh, gh, said with a puff of air), so Malayalam ga, gha and kha all become Tamil க (ka), as in normal Tamil spelling. The same holds for the rows of ட, த and ப. In the row of ச, ca and cha become ச, while ja and jha become the grantha letter ஜ (next point).
-* **Grantha letters.** Tamil keeps a few extra letters for Sanskrit and loan words (ஜ ஷ ஸ ஹ ஶ). Those sounds map to them, so ജോലി becomes ஜோலி.
-* **Chillu letters.** Malayalam's chillu letters are consonants with no vowel, written as one character at the end of a syllable. Each becomes the Tamil consonant with a pulli, the dot that is Tamil's virama (ൻ becomes ன்). The older spelling of a chillu (consonant, virama, then a zero width joiner) is read the same way.
-* **Malayalam ന്റ.** Written as n followed by റ (one of Malayalam's two r letters) and read "nta", it becomes ன்ற, the Tamil spelling of that sound.
-* **Other signs.** The anusvara (a sign for a nasal sound) becomes ம். The visarga (a sign for a breathy h sound) becomes ஃ. Vocalic r, the vowel sound in "Krishna", becomes ரு (കൃ becomes கிரு). Malayalam vowel signs written as two code points are joined first. Digits become 0 to 9.
+* **Stops:** Tamil has no separate letters for voiced stops (g, d, b) or aspirated stops (kh, gh, said with a puff of air), so Malayalam ga, gha and kha all become Tamil க (ka), as in normal Tamil spelling. The same holds for the rows of ட, த and ப. In the row of ச, ca and cha become ச, while ja and jha become the grantha letter ஜ (next point).
+* **Grantha letters:** Tamil keeps a few extra letters for Sanskrit and loan words (ஜ ஷ ஸ ஹ ஶ). Those sounds map to them, so ജോലി becomes ஜோலி.
+* **Chillu letters:** Malayalam's chillu letters are consonants with no vowel, written as one character at the end of a syllable. Each becomes the Tamil consonant with a pulli, the dot that is Tamil's virama (ൻ becomes ன்). The older spelling of a chillu (consonant, virama, then a zero width joiner) is read the same way.
+* **Malayalam ന്റ:** Written as n followed by റ (one of Malayalam's two r letters) and read "nta", it becomes ன்ற, the Tamil spelling of that sound.
+* **Other signs:** The anusvara (a sign for a nasal sound) becomes ம். The visarga (a sign for a breathy h sound) becomes ஃ. Vocalic r, the vowel sound in "Krishna", becomes ரு (കൃ becomes கிரு). Malayalam vowel signs written as two code points are joined first. Digits become 0 to 9.
 
 A character with no Tamil equivalent is left as it is, and `leftover` lists it.
 
@@ -170,7 +170,7 @@ The highlighted box is this repository. Dotted lines mean "shares the format": t
 |---|---|
 | texzel-trl (this one) | Tamil transliteration correction |
 | [texzel-sr](https://github.com/Texzel/texzel-sr) | Speech router: one speech-to-text API in front of several models |
-| [texzel-ms](https://github.com/Texzel/texzel-ms) | GPU model stack (coming soon) |
+| [texzel-ms](https://github.com/Texzel/texzel-ms) | GPU model stack |
 | [texzel-ext](https://github.com/Texzel/texzel-ext) | Extension kit (coming soon) |
 | [texzel-proto](https://github.com/Texzel/texzel-proto) | Device protocol (coming soon) |
 | [texzel-ve](https://github.com/Texzel/texzel-ve) | Voice prints (coming soon) |
