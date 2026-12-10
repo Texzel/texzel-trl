@@ -2,16 +2,14 @@
 
 A small Python library that rewrites Malayalam, Telugu and Kannada letters as Tamil letters, for Tamil text that a speech-to-text model wrote in the wrong script (alphabet).
 
-A multilingual speech-to-text model can hear Tamil correctly but write it in the script (alphabet) of a related language. Malayalam, Telugu and Kannada sound close to Tamil, so omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". The words are right; only the script is wrong. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
+omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (Malayalam letters) where it should write "தமிழ்". Malayalam, Telugu and Kannada sound close to Tamil, so the model hears the Tamil words correctly and then spells them in the script of a related language, so only the letters need fixing. The first line of the example below is a real case (`MIX_C000` in `tests/test_texzel_trl.py`).
 
-texzel-trl turns that text back into Tamil script, letter by letter, with no model, no network and no dependencies.
-
-It is for developers who clean up Tamil speech-to-text output and want a fix whose every mapping they can read in one table.
+texzel-trl turns that text back into Tamil script letter by letter, using the standard library only. Every mapping can be read in one table.
 
 ## Highlights
 
-* One function does the work: `to_tamil(text)`. It uses only the standard library and has no dependencies. CI runs on Python 3.10 to 3.14.
-* The letters a Tamil reader needs are all mapped: the independent vowels (vowel letters that stand alone, as at the start of a word), the consonants from ka to ha, the vowel signs (vowels written as marks on a consonant), the virama (the sign that removes a consonant's vowel) and the digits. The tests check each one in each of the three scripts.
+* One function does the work: `to_tamil(text)`. CI runs on Python 3.10 to 3.14.
+* The letters a Tamil reader needs are all mapped: the independent vowels, the consonants from ka to ha, the vowel signs, the virama (the sign that removes a consonant's vowel) and the digits. The tests check each one in each of the three scripts.
 * Text with no Malayalam, Telugu or Kannada letter comes back unchanged (the same object). English, Tamil, Sinhala, Arabic, ASCII digits and punctuation are never touched.
 * `leftover(text)` returns the letters that have no Tamil equivalent, so you can choose what to do with them. A test pins how many code points stay unmapped per script: 39 in Malayalam, 47 in Telugu, 46 in Kannada, of 128 each.
 * The same input always gives the same output. The whole mapping is one table in one file of about 70 lines (`src/texzel_trl/__init__.py`).
@@ -50,7 +48,7 @@ Hello, வணக்கம் 123
 
 ## How it works
 
-Tamil, Malayalam, Telugu and Kannada are Brahmic scripts, a family that grew from the same ancient alphabet. Each has its own Unicode block, and the blocks list the letters in the same order:
+Tamil, Malayalam, Telugu and Kannada are Brahmic scripts. Each has its own Unicode block, and the blocks list the letters in the same order:
 
 | Script | Block starts at | "ka" |
 |---|---|---|
@@ -121,13 +119,13 @@ There is nothing to configure.
 * The rewrite cannot be undone. Voiced, aspirated and plain stops all become one Tamil letter, so the original text cannot be rebuilt from the output.
 * It does not check that the text is really Tamil speech. Real Malayalam, Telugu or Kannada text is turned into Tamil letters too. Decide before you call it, for example from the user's language settings (texzel-sr calls it only when the user's languages include Tamil).
 * Unmapped characters stay as they are: unassigned code points (10 in Malayalam, 27 in Telugu, 35 in Kannada), archaic letters, signs used only for Sanskrit or old texts, and fraction signs. Check `leftover` and fall back to something else (read the audio again, or keep the text) when it is not empty.
-* Only Malayalam, Telugu and Kannada are read. Devanagari (the script of Hindi), Sinhala and romanized (Latin letter) Tamil are left alone.
+* Only Malayalam, Telugu and Kannada are read. Devanagari (the script of Hindi), Sinhala and romanized Tamil are left alone.
 
 ## Where it fits in Texzel
 
 Texzel is a self-hosted voice recorder system: you wear a small recorder, and your own server turns the day's audio into searchable text, summaries and notes. It works in English, Tamil, Sinhala and mixed speech.
 
-texzel-trl runs inside the speech step, in texzel-sr:
+Inside the speech router texzel-sr, texzel-trl repairs the script:
 
 ```mermaid
 flowchart LR
