@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "texzel-trl"
 version = "0.1.0"
-description = "Tamil transliteration: Malayalam, Telugu and Kannada letters written as Tamil letters, with no dependency."
+description = "Tamil transliteration correction: Tamil that a speech-to-text model wrote in Malayalam, Telugu or Kannada letters, rewritten in Tamil script."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"

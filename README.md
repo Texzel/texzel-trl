@@ -1,4 +1,4 @@
-# texzel-trl: Tamil transliteration
+# texzel-trl: Tamil transliteration correction
 
 A small Python library that rewrites Malayalam, Telugu and Kannada letters as Tamil letters, for Tamil text that a speech-to-text model wrote in the wrong script (alphabet).
 
@@ -91,7 +91,7 @@ recorder ──▶ phone app ──▶ Texzel server ──▶ texzel-sr ──�
 
 | Repository | What it is |
 |---|---|
-| texzel-trl (this one) | Tamil transliteration |
+| texzel-trl (this one) | Tamil transliteration correction |
 | [texzel-sr](https://github.com/Texzel/texzel-sr) | Speech router: one speech-to-text API in front of several models |
 | texzel-ms | GPU model stack (coming soon) |
 | texzel-ext | Extension kit (coming soon) |
