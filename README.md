@@ -6,6 +6,13 @@ omniASR, Meta's multilingual speech model, sometimes writes "തമിഴ്" (M
 
 texzel-trl turns that text back into Tamil script letter by letter with fixed rules. It runs offline, needs no model, and uses only the standard library. Every mapping can be read in one table.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/script-dark.png">
+    <img src="docs/img/script-light.png" alt="A Tamil sentence written in Malayalam letters, then the same sentence in Tamil script after to_tamil. Below, the letter ka in Malayalam, Telugu and Kannada, all mapping to the Tamil letter ka." width="90%">
+  </picture>
+</p>
+
 ## Highlights
 
 * One function does the work: `to_tamil(text)`. CI runs on Python 3.10 to 3.14.
