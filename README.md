@@ -149,7 +149,7 @@ flowchart LR
         RT["Extension sandbox<br/>texzel-rt"]
         VE["Voice prints<br/>texzel-ve"]
     end
-    subgraph GPU["GPU box (can be the same machine)"]
+    subgraph GPU["Model server (can be the same machine)"]
         SR["Speech router<br/>texzel-sr"]
         TRL["Tamil correction<br/>texzel-trl"]
         MS["Model stack<br/>texzel-ms: llama-swap and the models"]
