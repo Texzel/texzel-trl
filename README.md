@@ -176,10 +176,10 @@ The highlighted box is this repository. Dotted lines mean "shares the format": t
 | texzel-trl (this one) | Tamil transliteration correction |
 | [texzel-sr](https://github.com/Texzel/texzel-sr) | Speech router: one speech-to-text API in front of several models |
 | [texzel-ms](https://github.com/Texzel/texzel-ms) | GPU model stack |
-| [texzel-ext](https://github.com/Texzel/texzel-ext) | Extension kit (coming soon) |
-| [texzel-proto](https://github.com/Texzel/texzel-proto) | Device protocol (coming soon) |
-| [texzel-ve](https://github.com/Texzel/texzel-ve) | Voice prints (coming soon) |
-| [texzel-rt](https://github.com/Texzel/texzel-rt) | Extension sandbox (coming soon) |
+| [texzel-ext](https://github.com/Texzel/texzel-ext) | Extension SDK |
+| [texzel-extensions](https://github.com/Texzel/texzel-extensions) | The official extensions |
+| [texzel-proto](https://github.com/Texzel/texzel-proto) | Device protocol |
+| [texzel-fw](https://github.com/Texzel/texzel-fw) | Firmware for wearable recorders |
 
 texzel-trl does not depend on any other part of Texzel. Any program that gets Tamil text from a model can use it alone.
 
